@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Комнаты</title>
+</head>
+<body>
+    <p>
+        Вы вошли как <b>{{user.username}}</b>
+        <form method="post" action="{% url 'logout' %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit">Выйти</button>
+        </form>
+
+    <h2>Комнаты</h2>
+    <ul>
+        {% for room in rooms %}
+            <li><a href="{% url 'room' room.id %}">{{ room.name }}</a></li>
+        {% empty %}
+            <li>Пока нет комнат. Создайте первую!</li>
+        {% endfor %}
+    </ul>
+
+    <h3>Новая комната</h3>
+    <form method="post">
+        {% csrf_token %}
+        <input type="text" name="name" placeholder="Название" required>
+        <button type="submit">Создать</button>
+    </form>
+</body>
+</html>

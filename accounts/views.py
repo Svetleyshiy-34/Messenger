@@ -10,6 +10,6 @@ def register(request):
             user = form.save()
             login(request, user)
             return redirect('/')
-        else:
-            form = UserCreationForm()
-        return render(request, 'registration/register.html', {'form': form})
+    else:
+        form = UserCreationForm()
+    return render(request, 'registration/register.html', {'form': form})

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ room.name }}</title>
+</head>
+<body>
+    <p><a href="{% url 'room_list' %}">&larr; Все комнаты</a></p>
+    <h2>{{ room.name }}</h2>
+
+    <div>
+        {% for message in messages %}
+            <p><b>{{ message.user.username }}</b> ({{ message.created_at|date:"H:i" }}): {{ message.text }}</p>
+        {% empty %}
+            <p>Сообщений пока нет.</p>
+        {% endfor %}
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="text" name="text" placeholder="Сообщение" required autofocus>
+        <button type="submit">Отправить</button>
+    </form>
+</body>
+</html>
