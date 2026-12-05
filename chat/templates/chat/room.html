@@ -8,18 +8,39 @@
     <p><a href="{% url 'room_list' %}">&larr; Все комнаты</a></p>
     <h2>{{ room.name }}</h2>
 
-    <div>
+    <div id="chat-log">
         {% for message in messages %}
             <p><b>{{ message.user.username }}</b> ({{ message.created_at|date:"H:i" }}): {{ message.text }}</p>
-        {% empty %}
-            <p>Сообщений пока нет.</p>
         {% endfor %}
     </div>
 
-    <form method="post">
-        {% csrf_token %}
-        <input type="text" name="text" placeholder="Сообщение" required autofocus>
+    <form id="chat-form">
+        <input type="text" id="chat-input" placeholder="Сообщение" autocomplete="off" required autofocus>
         <button type="submit">Отправить</button>
     </form>
+
+    <script>
+        const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
+        const socket = new WebSocket(`${scheme}://${location.host}/ws/chat/{{ room.id }}/`);
+        const log = document.getElementById('chat-log');
+        const input = document.getElementById('chat-input');
+
+        socket.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            const p = document.createElement('p');
+            const name = document.createElement('b');
+            name.textContent = data.username;
+            p.append(name, ` (${data.time}): ${data.text}`);
+            log.append(p);
+        };
+
+        document.getElementById('chat-form').addEventListener('submit', (event) => {
+            event.preventDefault();
+            if (input.value.trim()) {
+                socket.send(JSON.stringify({text: input.value}));
+                input.value = '';
+            }
+        });
+    </script>
 </body>
 </html>
